@@ -1,25 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controllers/attendance_controller.dart';
+import 'attendance_controller.dart';
 
 class AttendanceScreen extends StatelessWidget {
   const AttendanceScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // حقن الكنترولر في الذاكرة باستخدام Get.put
     final controller = Get.put(AttendanceController());
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('كشف حضور وغياب الطلاب'),
+        title: const Text('شاشة تحضير الطلاب المتكاملة'),
         centerTitle: true,
       ),
       body: Directionality(
         textDirection: TextDirection.rtl,
         child: Column(
           children: [
-            // 1. شريط الإحصائيات العلوي (يتم تحديثه تلقائياً بـ Obx)
+            // شريط الإحصائيات العلوي (يشمل النسبة المئوية المطلوبة)
             Obx(() => Container(
                   padding: const EdgeInsets.all(16),
                   margin: const EdgeInsets.all(12),
@@ -30,14 +29,15 @@ class AttendanceScreen extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _StatItem(title: 'الإجمالي', count: controller.totalStudents, color: Colors.blue),
-                      _StatItem(title: 'الحاضرون', count: controller.presentCount, color: Colors.green),
-                      _StatItem(title: 'الغائبون', count: controller.absentCount, color: Colors.red),
+                      _StatItem(title: 'الإجمالي', count: '${controller.totalStudents}', color: Colors.blue),
+                      _StatItem(title: 'الحاضرون', count: '${controller.presentCount}', color: Colors.green),
+                      _StatItem(title: 'الغائبون', count: '${controller.absentCount}', color: Colors.red),
+                      _StatItem(title: 'النسبة', count: '${controller.attendancePercentage.toStringAsFixed(1)}%', color: Colors.purple),
                     ],
                   ),
                 )),
 
-            // 2. محرك البحث وأزرار التحكم السريع
+            // حقل البحث والأزرار
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12.0),
               child: Column(
@@ -45,10 +45,9 @@ class AttendanceScreen extends StatelessWidget {
                   TextField(
                     onChanged: controller.updateSearchQuery,
                     decoration: InputDecoration(
-                      hintText: 'ابحث عن اسم الطالب...',
+                      hintText: 'ابحث بالاسم الرباعي أو الرقم الأكاديمي...',
                       prefixIcon: const Icon(Icons.search),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -59,10 +58,7 @@ class AttendanceScreen extends StatelessWidget {
                           onPressed: controller.markAllPresent,
                           icon: const Icon(Icons.check_circle_outline),
                           label: const Text('تحضير الكل'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            foregroundColor: Colors.white,
-                          ),
+                          style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -70,11 +66,8 @@ class AttendanceScreen extends StatelessWidget {
                         child: ElevatedButton.icon(
                           onPressed: controller.resetAll,
                           icon: const Icon(Icons.refresh),
-                          label: const Text('تصفير الكل'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orange,
-                            foregroundColor: Colors.white,
-                          ),
+                          label: const Text('تصفير الكشف'),
+                          style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white),
                         ),
                       ),
                     ],
@@ -82,10 +75,9 @@ class AttendanceScreen extends StatelessWidget {
                 ],
               ),
             ),
-
             const SizedBox(height: 8),
 
-            // 3. قائمة الطلاب (نطاق الـ Rebuild محصور داخل Obx هنا لرفع الأداء)
+            // قائمة الطلاب
             Expanded(
               child: Obx(() {
                 final students = controller.filteredStudents;
@@ -99,14 +91,10 @@ class AttendanceScreen extends StatelessWidget {
                     return Card(
                       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundImage: NetworkImage(student.avatarUrl),
-                        ),
-                        title: Text(student.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text(
-                          student.isPresent ? 'حاضر' : 'غائب',
-                          style: TextStyle(color: student.isPresent ? Colors.green : Colors.red),
-                        ),
+                        title: Text(student.fullName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: Text('الرقم الأكاديمي: ${student.academicNumber}\nالحالة: ${student.isPresent ? 'حاضر' : 'غائب'}',
+                            style: TextStyle(color: student.isPresent ? Colors.green.shade700 : Colors.red.shade700)),
+                        isThreeLine: true,
                         trailing: Switch(
                           value: student.isPresent,
                           activeColor: Colors.green,
@@ -125,10 +113,9 @@ class AttendanceScreen extends StatelessWidget {
   }
 }
 
-// ويدجت مساعدة لعرض الإحصائيات
 class _StatItem extends StatelessWidget {
   final String title;
-  final int count;
+  final String count;
   final Color color;
 
   const _StatItem({required this.title, required this.count, required this.color});
@@ -139,7 +126,7 @@ class _StatItem extends StatelessWidget {
       children: [
         Text(title, style: TextStyle(color: color, fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
-        Text('$count', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+        Text(count, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color)),
       ],
     );
   }

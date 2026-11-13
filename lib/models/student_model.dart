@@ -1,23 +1,25 @@
 class Student {
   final String id;
-  final String name;
-  final String avatarUrl;
+  final String fullName;     // الاسم الرباعي
+  final String academicNumber; // الرقم الأكاديمي
   bool isPresent;
+  String? absenceNotes;      // ملاحظات الغياب
 
   Student({
     required this.id,
-    required this.name,
-    required this.avatarUrl,
+    required this.fullName,
+    required this.academicNumber,
     this.isPresent = false,
+    this.absenceNotes,
   });
 
-  // نسخة معدلة لتحديث حالة الطالب بسهولة
-  Student copyWith({bool? isPresent}) {
+  Student copyWith({bool? isPresent, String? absenceNotes}) {
     return Student(
       id: id,
-      name: name,
-      avatarUrl: avatarUrl,
+      fullName: fullName,
+      academicNumber: academicNumber,
       isPresent: isPresent ?? this.isPresent,
+      absenceNotes: absenceNotes ?? this.absenceNotes,
     );
   }
 }
