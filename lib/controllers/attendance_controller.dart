@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'student_model.dart';
+import '../models/student_model.dart';
 
 class AttendanceController extends GetxController {
   final RxList<Student> _students = <Student>[
     Student(id: '1', fullName: 'أحمد محمود علي حسن', academicNumber: '2021001', isPresent: false),
     Student(id: '2', fullName: 'سارة خالد عبد الله أحمد', academicNumber: '2021002', isPresent: true),
     Student(id: '3', fullName: 'محمد علي إبراهيم سالم', academicNumber: '2021003', isPresent: false),
-    Student(id: '4', name: 'نورة الفهد عبد الرحمن', academicNumber: '2021004', isPresent: false),
+    Student(id: '4', fullName: 'نورة الفهد عبد الرحمن', academicNumber: '2021004', isPresent: false),
   ].obs;
 
   final RxString searchQuery = ''.obs;
@@ -24,13 +24,11 @@ class AttendanceController extends GetxController {
   int get presentCount => _students.where((s) => s.isPresent).length;
   int get absentCount => totalStudents - presentCount;
   
-  // حساب نسبة الحضور المئوية المطلوبة في الواجب
   double get attendancePercentage {
     if (totalStudents == 0) return 0.0;
     return (presentCount / totalStudents) * 100;
   }
 
-  // تغيير الحالة مع ميزة التراجع (Undo) في الـ SnackBar
   void toggleAttendance(String id) {
     final index = _students.indexWhere((s) => s.id == id);
     if (index != -1) {
@@ -48,7 +46,6 @@ class AttendanceController extends GetxController {
         snackPosition: SnackPosition.BOTTOM,
         mainButton: TextButton(
           onPressed: () {
-            // التراجع عن التغيير (Undo)
             _students[index].isPresent = previousStatus;
             _students.refresh();
             if (Get.isSnackbarOpen) Get.back();
