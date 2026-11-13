@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'attendance_controller.dart';
-
+import '../controllers/attendance_controller.dart';
 class AttendanceScreen extends StatelessWidget {
   const AttendanceScreen({super.key});
 
