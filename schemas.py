@@ -42,3 +42,23 @@ class TaskResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class CategoryCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100)
+    description: str | None = Field(default=None, max_length=500)
+
+
+class CategoryUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    description: str | None = Field(default=None, max_length=500)
+
+
+class CategoryResponse(BaseModel):
+    id: int
+    name: str
+    description: str | None
+    owner_id: int
+
+    class Config:
+        from_attributes = True
